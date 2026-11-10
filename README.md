@@ -3,7 +3,7 @@
 [![CI](https://github.com/PaulAdejayan/phi-scrubber/actions/workflows/ci.yml/badge.svg)](https://github.com/PaulAdejayan/phi-scrubber/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12-blue.svg)](https://www.python.org/downloads/)
-[![Tests: 56 passing](https://img.shields.io/badge/tests-56%20passing-brightgreen.svg)](#tests)
+[![Tests: 80](https://img.shields.io/badge/tests-80-brightgreen.svg)](#tests)
 [![HIPAA Safe Harbor](https://img.shields.io/badge/HIPAA-Safe%20Harbor%20%C2%A7164.514(b)(2)-yellow.svg)](https://www.hhs.gov/hipaa/for-professionals/privacy/special-topics/de-identification/index.html)
 
 Pattern-based + NER-based de-identification of clinical free-text, aligned with **HIPAA Safe Harbor Method (45 CFR §164.514(b)(2))**.
@@ -134,7 +134,7 @@ pip install -e ".[dev]"
 pytest
 ```
 
-**56 tests passing.** Coverage:
+**80 tests: 77 passing, 3 skipped without spaCy.** Coverage:
 
 - Each regex category against canonical and pathological inputs (including phone formats, SSN-vs-phone disambiguation, IP octet validation, ZIP-vs-money disambiguation)
 - Span merging (overlapping detections, longest-match wins, category priority tiebreaks)
