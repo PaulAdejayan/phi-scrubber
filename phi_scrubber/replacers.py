@@ -13,7 +13,9 @@ from dataclasses import dataclass
 
 # Categories that get numbered when more than one distinct instance appears.
 # Categories NOT in this set just get the bare tag every time.
-NUMBERED_CATEGORIES: frozenset[str] = frozenset({"PATIENT", "DOCTOR", "ORG", "HOSPITAL"})
+# ADDRESS is numbered so two different addresses in one note stay distinguishable,
+# and to match the [ADDRESS_1] tag the browser demo has always emitted.
+NUMBERED_CATEGORIES: frozenset[str] = frozenset({"PATIENT", "DOCTOR", "ORG", "HOSPITAL", "ADDRESS"})
 
 
 @dataclass

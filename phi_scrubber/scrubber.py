@@ -76,6 +76,8 @@ _CATEGORY_PRIORITY: dict[str, int] = {
     "PHONE": 80,
     "ID": 75,
     "DATE": 70,
+    "AGE_90_OR_ABOVE": 68,
+    "ADDRESS": 65,   # above ZIP/CITY so a street wins its own characters
     "ZIP": 60,
     "DOCTOR": 55,
     "PATIENT": 55,

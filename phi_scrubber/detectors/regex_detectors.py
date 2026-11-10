@@ -70,14 +70,62 @@ _ZIP_RE = re.compile(
 
 # MRN / account / generic medical record numbers.
 # Triggers when preceded by an identifier label.
+#
+# The vehicle (L) and device (M) labels were added after the coverage audit
+# found "VIN: ..." and "Serial: ..." passing through untouched.
+#
+# The optional two-letter prefix in the payload is for plates written
+# "License Plate: MD ABC1234" — without it the capture starts at a group too
+# short to match and the whole plate survives.
 _ID_LABEL_RE = re.compile(
     r"""
     \b(?:MRN|MR\#|MR\sNumber|Medical\sRecord(?:\sNumber)?|Account|Acct|
        Account\sNumber|Member\sID|Health\sPlan|HPID|Encounter|License|
        License\sNumber|License\s\#|DL\#|DL\sNumber|Patient\sID|
-       Pt\sID|Member\sNumber|Visit\sID)
-    \s*[:#\-]?\s*([A-Z0-9-]{4,20})
+       Pt\sID|Member\sNumber|Visit\sID|
+       VIN|Vehicle\sID|Vehicle\sIdentification(?:\sNumber)?|
+       License\sPlate|Plate|
+       Serial(?:\sNumber|\sNo)?|Device(?:\sID|\sSerial)?|Certificate)
+    \s*[:#\-]?\s*(?=[A-Z0-9\s-]*\d)      # payload must contain a digit
+    ((?:[A-Z]{2}\s)?[A-Z0-9-]{4,20})
     \b
+    """,
+    re.IGNORECASE | re.VERBOSE,
+)
+
+# Street address — Safe Harbor (B). Deliberately conservative: a house number,
+# an optional compass direction, one to three CAPITALISED name words, then a
+# street-type suffix. Requiring the suffix is what keeps "2 units of insulin",
+# "Room 4 West" and "5 mg PO daily" out; requiring capitals keeps ordinary
+# lowercase prose out. Misses lowercase addresses, which is the documented
+# trade: a false positive mangles clinical meaning, a miss is a known gap.
+_STREET_SUFFIX = (
+    r"Avenue|Ave|Street|St|Road|Rd|Boulevard|Blvd|Lane|Ln|Drive|Dr|"
+    r"Court|Ct|Way|Place|Pl|Terrace|Ter|Highway|Hwy|Circle|Cir|Parkway|Pkwy"
+)
+_UNIT = r"Apt|Apartment|Suite|Ste|Unit|Rm|Room|Floor|Fl|\#"
+_ADDRESS_RE = re.compile(
+    rf"""
+    (?<![\w\#])
+    \d{{1,6}}[A-Za-z]?                       # house number, optional letter
+    (?:\s+(?:[NSEW]\.?|North|South|East|West))?   # optional direction
+    (?:\s+[A-Z][\w'.-]*){{1,3}}              # 1-3 capitalised street-name words
+    \s+(?:{_STREET_SUFFIX})\b                # street type - the anchor
+    (?:\s+(?:{_UNIT})\s*[A-Za-z0-9-]+)?      # optional unit / apartment
+    """,
+    re.VERBOSE,
+)
+
+# Ages over 89 must be aggregated — Safe Harbor (C). 90-199 only; ages 89 and
+# under carry clinical meaning and are permitted to stay.
+_AGE_OVER_89_RE = re.compile(
+    r"""
+    \b(?:9\d|1\d{2})          # 90-99 or 100-199
+    [\s-]*
+    (?:year|yr)s?[\s-]*old\b  # "91-year-old", "95 yrs old"
+    |
+    \b(?:9\d|1\d{2})
+    \s+years?\s+old\b         # "93 years old"
     """,
     re.IGNORECASE | re.VERBOSE,
 )
@@ -191,6 +239,23 @@ def detect_date(text: str) -> list[RawSpan]:
     ]
 
 
+def detect_address(text: str) -> list[RawSpan]:
+    """Street addresses — Safe Harbor (B). Stops at the street-type suffix, so
+    the city and ZIP that usually follow stay separate spans."""
+    return [
+        RawSpan(m.start(), m.end(), "ADDRESS", 0.88, m.group(0))
+        for m in _ADDRESS_RE.finditer(text)
+    ]
+
+
+def detect_age_over_89(text: str) -> list[RawSpan]:
+    """Ages above 89 — Safe Harbor (C) requires these be aggregated."""
+    return [
+        RawSpan(m.start(), m.end(), "AGE_90_OR_ABOVE", 0.95, m.group(0))
+        for m in _AGE_OVER_89_RE.finditer(text)
+    ]
+
+
 # ---------------------------------------------------------------------------
 # Aggregator
 # ---------------------------------------------------------------------------
@@ -204,6 +269,8 @@ ALL_DETECTORS = [
     detect_zip,
     detect_id,
     detect_date,
+    detect_address,
+    detect_age_over_89,
 ]
 
 

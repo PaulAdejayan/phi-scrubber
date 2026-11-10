@@ -22,8 +22,17 @@ from phi_scrubber.detectors.regex_detectors import RawSpan
 
 # Case-sensitive prefix patterns. Avoids false positives on common words that
 # share these letters in lowercase prose (e.g. "pt" appearing in "experienced").
-_PATIENT_PREFIX_RE = re.compile(r"\b(?:Pt|PT|Patient|PATIENT)\.?[ \t]+")
-_DOCTOR_PREFIX_RE = re.compile(r"\b(?:Dr|DR)\.?[ \t]+")
+# The [.:] is load-bearing: with whitespace alone, "Patient: Mr. John Adeyemi"
+# did not anchor at all and the full name survived scrubbing. A courtesy title
+# after the label is consumed by the prefix so the name collector starts at the
+# name itself - otherwise it stops dead on the period in "Mr.".
+_PATIENT_PREFIX_RE = re.compile(
+    r"\b(?:Pt|PT|Patient|PATIENT)[.:]?[ \t]+(?:(?:Mr|Mrs|Ms|Mx)\.?[ \t]+)?"
+)
+_DOCTOR_PREFIX_RE = re.compile(r"\b(?:Dr|DR)[.:]?[ \t]+")
+# A courtesy title on its own also anchors a patient name: "Mr. Adeyemi is a
+# 54-year-old male" leaked the surname before the audit.
+_TITLE_PREFIX_RE = re.compile(r"\b(?:Mr|Mrs|Ms|Mx)\.?[ \t]+")
 
 # A single name-like word: unicode letters, apostrophes, hyphens, combining marks.
 # Length cap guards against pathological inputs.
@@ -144,4 +153,7 @@ def detect_anchored_names(text: str) -> list[RawSpan]:
     spans: list[RawSpan] = []
     spans.extend(_scan_prefix(text, _PATIENT_PREFIX_RE, "PATIENT", 0.75))
     spans.extend(_scan_prefix(text, _DOCTOR_PREFIX_RE, "DOCTOR", 0.75))
+    # Lower confidence than the labelled prefixes: a bare title is a weaker
+    # anchor, so a labelled or NER span wins the same characters on a tie.
+    spans.extend(_scan_prefix(text, _TITLE_PREFIX_RE, "PATIENT", 0.70))
     return spans
