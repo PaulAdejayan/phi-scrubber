@@ -83,6 +83,7 @@ _ID_LABEL_RE = re.compile(
        Account\sNumber|Member\sID|Health\sPlan|HPID|Encounter|License|
        License\sNumber|License\s\#|DL\#|DL\sNumber|Patient\sID|
        Pt\sID|Member\sNumber|Visit\sID|
+       Medicare(?:\sID|\sNumber|\sMBI)?|MBI|Medicaid(?:\sID|\sNumber)?|
        VIN|Vehicle\sID|Vehicle\sIdentification(?:\sNumber)?|
        License\sPlate|Plate|
        Serial(?:\sNumber|\sNo)?|Device(?:\sID|\sSerial)?|Certificate)

@@ -24,3 +24,24 @@ Insurance member ID: ABC-12345-XYZ
 
 Discharged in stable condition. Follow up with Dr. Chen on 4/2/2026.
 Records sent to https://portal.shadygrove.example.com/123 for review.
+
+ADDITIONAL CONTACTS:
+Next of kin: Mrs. Amina Adeyemi, spouse
+Home phone: 301-555-7742
+Work phone: +1 (202) 555-8891 ext. 4420
+Fax: 301.555.0199
+Secondary email: amina_adeyemi@example.org
+
+IDENTIFIERS:
+SSN: 123-45-6789
+Secondary MRN: 00457821
+Medicare ID: 1EG4-TE5-MK72
+Driver's license: MD-A123-4567-8901
+
+PRIOR ENCOUNTERS:
+- 11/02/2023 — ED visit at Johns Hopkins Hospital, Baltimore, MD 21287
+- 06/18/2024 — Cath lab at Cleveland Clinic, Cleveland, OH 44195
+- 2025-01-07 — Telehealth with Dr. Priya Raman
+
+Billing address: 980 Riverbend Rd Apt 3C, Rockville, MD 20850
+Pharmacy: CVS #4821, 445 N Washington St, Rockville, MD 20850

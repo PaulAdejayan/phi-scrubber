@@ -1,0 +1,18 @@
+Dr. Patrick O'Brien
+Suburban Primary Care
+April 2, 2026
+
+Dear Dr. O'Brien,
+
+Thank you for referring Mrs. Linda Okonkwo (DOB 11/03/1962) for oncology
+evaluation. I had the pleasure of seeing her in clinic at Johns Hopkins
+Hospital yesterday.
+
+Mrs. Okonkwo lives in Bethesda with her husband and can be reached at
+lokonkwo@example.net or 301.555.4428. Her Medicare MBI is 2FH8-RT3-PK91.
+
+Based on her 2025-11-18 MRI, we are proceeding with neoadjuvant chemotherapy.
+Full imaging is available at https://mychart.hopkins.example.com/records/8821.
+
+Warm regards,
+Dr. Amara Sene

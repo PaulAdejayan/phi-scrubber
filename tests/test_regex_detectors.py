@@ -125,6 +125,15 @@ class TestID:
     def test_no_match_without_label(self):
         assert detect_id("Random number 8842193") == []
 
+    def test_medicare_mbi_dashed(self):
+        spans = detect_id("Medicare ID: 1EG4-TE5-MK72")
+        assert len(spans) == 1
+        assert spans[0].original == "1EG4-TE5-MK72"
+
+    def test_medicare_mbi_label(self):
+        spans = detect_id("MBI: 1EG4-TE5-MK72")
+        assert len(spans) == 1
+
 
 class TestDate:
     def test_slash_format(self):
